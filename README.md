@@ -7,6 +7,9 @@
 | Deep Learning| C | I understand neural networks conceptually but have no hands on experience writing or training them yet. | 
 |AI | C | I have broad understanding of AI, but no hands on experience creating classical AI systems.|
 | ML | C | I am familiar with the concepts but have little to no experience in training or evaluating ML models. |
+
+---
+
 ### 2. High-Level Chatbot Architecture
 ```mermaid
 flowchart TD
@@ -43,6 +46,8 @@ It is important that the chunking is done in a proper way if not, it can cause t
 The actual model generating the response. It can be self-hosted for a maximum privacy approach or hosted on an external cloud provider.
 #### 7. Output Guardrail
 The final safety net, used to prevent system prompt, PII, or harmful information leakage. The blocked attacks are logged for auditing and debugging later. It also sanitizes the response before rendering on the frontend to prevent XSS or malicious links. If a check fails, it blocks the response and returns a safe fallback message.
+
+---
 
 ### 3. Vector Database
 ####  1. Meaning
