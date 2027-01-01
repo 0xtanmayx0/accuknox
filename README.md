@@ -1,0 +1,57 @@
+# Assessment Submission (0xtanmayx0)
+## Problem Statement 2
+#### 1. Self-Rating
+| Area | Rating | Explanation |
+| :--- | :---: | :--- |
+| LLM | B | I have ran local models via Ollama and paired them with AI agent workflow.<br> I have not written standalone scripts from scratch yet I am pretty sure I can do it with docs and guidance. |
+| Deep Learning| C | I understand neural networks conceptually but have no hands on experience writing or training them yet. | 
+|AI | C | I have broad understanding of AI, but no hands on experience creating classical AI systems.|
+| ML | C | I am familiar with the concepts but have little to no experience in training or evaluating ML models. |
+### 2. High-Level Chatbot Architecture
+```mermaid
+flowchart TD
+    A[User / Frontend UI] -->|Raw Prompt| B{Input Guardrails}
+    B -->|Blocked| X[Reject & Log]
+    B -->|Safe Prompt| C[Backend / Orchestrator]
+
+    C -->|Fetch / Save History| M[(Memory DB)]
+    M -->|Past Turns| C
+
+    C -->|Query| D[(Vector DB / RAG)]
+    D -->|Relevant Chunks| C
+
+    C -->|System + Context + History| E[LLM Inference]
+    E -->|Raw Response| F{Output Filtering}
+    F -->|Blocked / Redacted| Y[Fallback & Log]
+    F -->|Safe Response| A
+```
+### Breakdown of Diagram
+#### 1. Frontend
+The part that the user sees and interacts with. It can be a web app, mobile application, or CLI. Its only job is to capture the user prompt, send it to the backend, and show the returned response.
+#### 2. Input Guardrail
+It acts as a security checkpoint, kind of like a bouncer. It blocks known prompt injections and jailbreak patterns, and enforces delimiter/special token sanitization so user input is treated strictly as data, not instructions. <br>
+If special token sanitization is not enforced, it can cause unintended behaviour like leakage of the system prompt, user prompts being considered as system instructions, responses breaking midway, malicious tool calls, etc. <br>
+It also reduces the chance of jailbreaks to a great extent, regex matching alone is easy to bypass with encoding or rephrasing, so it should only be used as a fast first-pass filter alongside a lightweight classifier model or semantic checks to catch prompt injections, while logging blocked requests to improve our security later.
+#### 3. Backend
+The operator in between the LLM and the frontend, used to handle authentication, rate limiting, retrieve relevant information from the external database, and perform prompt assembly stitching together the system prompt, user prompt, retrieved documents, and memory into one structured payload.
+#### 4. Memory
+Stores the past turns per session. As LLMs are stateless and have no idea what happened in previous turns, the backend sends relevant history from memory to act as context while maintaining the context window to avoid overflow. Also make sure proper access control so User A cant access User B's memory.
+#### 5. RAG / External Database
+Acts as an external source of knowledge to keep the information and responses up to date and give domain-specific or private info like policies, etc. The user input is converted into an embedding and queried through a vector database, and the most relevant chunk is sent with the user input to the LLM. <br>
+It is important that the chunking is done in a proper way if not, it can cause the spread of misinformation. The vector database should be protected from unauthorized ingestion of data (RAG Poisoning), as otherwise an attacker can add injections that can cause PII leakage, malicious tool calls, and jailbreaks.
+#### 6. LLM Layer
+The actual model generating the response. It can be self-hosted for a maximum privacy approach or hosted on an external cloud provider.
+#### 7. Output Guardrail
+The final safety net, used to prevent system prompt, PII, or harmful information leakage. The blocked attacks are logged for auditing and debugging later. It also sanitizes the response before rendering on the frontend to prevent XSS or malicious links. If a check fails, it blocks the response and returns a safe fallback message.
+
+### 3. Vector Database
+####  1. Meaning
+A Vector Database is a database that stores information in the form of vectors, which are basically just numbers, unlike traditional databases. When a query is given, it is converted into a vector and compared against stored vectors using similarity metrics to find the closest match by meaning.
+To keep this process fast, vector databases use Approximate Nearest Neighbour (ANN). One thing that makes it different from traditional databases is that traditional databases search by exact keywords, so if a user searches for something using different words then it misses it but a vector database shines here.
+#### 2. Hypothetical Problem
+An Internal RAG chatbot for the security team that searches private incident reports, vulnerability notes, and internal policies. The data should not leave company's private network.
+#### 3. Database Choice: Qdrant
+* **Qdrant is Open-Source and can be hosted locally.**
+* **It is memory efficient and fast**
+* **Qdrant applies metadata filters during search this can be used for role based access control**
+  
