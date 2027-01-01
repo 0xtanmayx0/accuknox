@@ -1,4 +1,32 @@
 # Assessment Submission (0xtanmayx0)
+## Problem Statement 1
+#### 1. API Data Retrieval and Storage
+**Code:** [PS1/books.py](./PS1/books.py) <br>
+Fetches book data (title, author, publication year) from an external REST API, stores it in a local SQLite database (`books.db`), and prints the stored records.
+* **Assumptions:**
+  * Since no specific API was given, I used the public Open Library Search API with `limit=10` to keep the response small and fast.
+  * Used parameterized queries (`?`) to avoid SQL injection, and added fallback values in case a book entry is missing an author or year.
+#### 2. Data Processing and Visualization
+**Code:** [PS1/scores.py](./PS1/scores.py) <br>
+Fetches student test scores from a JSON endpoint, calculates the average score, and plots a bar chart using `matplotlib`.
+* **Assumptions:**
+  * Created a sample `scores.json` dataset and hosted it on GitHub Gist to simulate a live REST API.
+  * Assumed scores are standard numeric values and plotted each student's score alongside the overall average.
+#### 3. CSV Data Import to a Database
+**Code:** [PS1/users.py](./PS1/users.py) | **Data:** [PS1/users.csv](./PS1/users.csv) <br>
+Reads user records (`name`, `email`) from `users.csv` using `csv.DictReader` and inserts them into a local SQLite database (`users.db`).
+* **Assumptions:**
+  * Set `email` as the `PRIMARY KEY` to uniquely identify each user.
+  * Used `INSERT OR IGNORE` so running the script multiple times doesn't crash or create duplicate entries.
+#### 4. Most Complex Python Code
+**Link:** [Key-Scraper](https://github.com/0xtanmayx0/Key-Scraper) <br>
+An async real-time secret scanner that monitors GitHub's public Events API for leaked LLM API keys and cloud tokens. It uses `httpx` (HTTP/2) with `ETag` / `304 Not Modified` polling to stay under GitHub's rate limits, a multi-provider regex matrix, and a FastAPI backend for the live dashboard.
+#### 5. Most Complex Database Code
+**Link:** [PS1/](./PS1/) <br>
+I don't have a standalone database-heavy project yet most of my work so far has been focused on security research, auditing, and offensive tooling rather than database engineering. The SQLite scripts in `/PS1/` (using parameterized queries, primary keys, and duplicate handling) are the main database code I have written so far.
+
+---
+
 ## Problem Statement 2
 #### 1. Self-Rating
 | Area | Rating | Explanation |
