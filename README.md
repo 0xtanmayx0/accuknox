@@ -59,4 +59,13 @@ An Internal RAG chatbot for the security team that searches private incident rep
 * **Qdrant is Open-Source and can be hosted locally.**
 * **It is memory efficient and fast**
 * **Qdrant applies metadata filters during search this can be used for role based access control**
-  
+
+---
+## Problem Statement 3
+
+**Link:** [GHSA-94p8-3rv4-v2c6 — Cross-Principal Conversation Hijacking in AG2 MCP Server](https://github.com/ag2ai/ag2/security/advisories/GHSA-94p8-3rv4-v2c6)
+
+**Why it was hard:**
+1. **Finding a subtle logic miss in a large codebase:** I used AI to scan the repo faster and stay efficient, then traced the async flow across `executor.py` and `sessions.py` to catch that the older `_entry()` path silently skipped the `entry.principal != principal` check that `_handle_entry()` already had.
+2. **Understanding MCP session internals:** I had to dig into how handshake-era `mcp-session-id` lookups bind to live `Conversation` handles and `MemoryStream` objects to prove that one authenticated user could actually read another user's history and inject turns into their session.
+3. **Building a clean, working PoC and patch:** With a little AI guidance, I put together an offline reproduction script to reliably trigger the hijack, verified it locally, and suggested a minimal fix that wouldn't break normal session behavior (patched in `ag2` 1.4.1).
